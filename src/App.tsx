@@ -1,25 +1,10 @@
 import { useState } from 'react'
 import { Search, Wind, Droplets, Eye, Thermometer, MapPin, Calendar } from 'lucide-react'
+import { conditionEmoji, dayLabel, getWeatherCondition } from './lib/weather'
 
 type GeoResult = { name: string; latitude: number; longitude: number; country: string; admin1?: string }
 type CurrentWeather = { temperature_2m: number; relative_humidity_2m: number; wind_speed_10m: number; weather_code: number; apparent_temperature: number; visibility: number }
 type DailyWeather = { time: string[]; temperature_2m_max: number[]; temperature_2m_min: number[]; weather_code: number[]; precipitation_sum: number[] }
-
-function getWeatherIcon(code: number): string {
-  if (code === 0) return 'Clear'
-  if (code <= 3) return 'Cloudy'
-  if (code <= 9) return 'Foggy'
-  if (code <= 19) return 'Drizzle'
-  if (code <= 29) return 'Rain'
-  if (code <= 39) return 'Snow'
-  if (code <= 49) return 'Foggy'
-  if (code <= 59) return 'Drizzle'
-  if (code <= 69) return 'Rain'
-  if (code <= 79) return 'Snow'
-  if (code <= 84) return 'Showers'
-  if (code <= 89) return 'Hail'
-  return 'Storm'
-}
 
 const WEATHER_BG: Record<string, string> = {
   Clear: 'from-blue-600 to-cyan-400',
@@ -32,8 +17,6 @@ const WEATHER_BG: Record<string, string> = {
   Hail: 'from-slate-600 to-slate-500',
   Storm: 'from-slate-800 to-slate-700',
 }
-
-const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']
 
 export default function App() {
   const [query, setQuery] = useState('')
@@ -65,7 +48,7 @@ export default function App() {
     setLoading(false)
   }
 
-  const condition = current ? getWeatherIcon(current.weather_code) : 'Clear'
+  const condition = current ? getWeatherCondition(current.weather_code) : 'Clear'
   const bgGradient = WEATHER_BG[condition] || WEATHER_BG.Clear
 
   return (
@@ -104,7 +87,7 @@ export default function App() {
                   <div className="text-sm text-white/50 mt-1">Feels like {Math.round(current.apparent_temperature)}°C</div>
                 </div>
                 <div className="text-7xl opacity-80 select-none">
-                  {condition==='Clear'?'☀️':condition==='Cloudy'?'☁️':condition==='Rain'?'🌧️':condition==='Snow'?'❄️':condition==='Storm'?'⛈️':condition==='Drizzle'?'🌦️':'🌫️'}
+                  {conditionEmoji(condition)}
                 </div>
               </div>
             </div>
@@ -130,9 +113,9 @@ export default function App() {
                 </div>
                 <div className="space-y-2">
                   {daily.time.map((t, i) => {
-                    const day = i === 0 ? 'Today' : DAYS[new Date(t).getDay()]
-                    const cond = getWeatherIcon(daily.weather_code[i])
-                    const emoji = cond==='Clear'?'☀️':cond==='Cloudy'?'☁️':cond==='Rain'?'🌧️':cond==='Snow'?'❄️':cond==='Storm'?'⛈️':cond==='Drizzle'?'🌦️':'🌫️'
+                    const day = dayLabel(t, i)
+                    const cond = getWeatherCondition(daily.weather_code[i])
+                    const emoji = conditionEmoji(cond)
                     return (
                       <div key={t} className="flex items-center justify-between py-2 border-b border-white/10 last:border-0">
                         <span className="w-16 text-sm font-medium">{day}</span>
